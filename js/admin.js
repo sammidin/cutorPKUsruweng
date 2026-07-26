@@ -167,6 +167,14 @@ function getStatusActionButtons(booking) {
       <button class="btn btn-sm btn-success action-btn" data-id="${booking.id}" data-action="done">Selesai</button>
     `;
   }
+  
+  // ▼ INI ADALAH KODE YANG SAYA TAMBAHKAN ▼
+  if (booking.status === 'done') {
+    const waText = encodeURIComponent(`Halo ${booking.name}, cucian motor Anda dengan plat ${booking.plate} sudah selesai dan siap diambil. Terima kasih!`);
+    return `
+      <a href="https://wa.me/${booking.phone}?text=${waText}" target="_blank" class="btn btn-sm btn-success" style="background:#25D366;border-color:#25D366;text-decoration:none;display:inline-flex;align-items:center;gap:4px" title="Hubungi Pelanggan via WhatsApp">💬 Kirim WA</a>
+    `;
+  }
   return '';
 }
 
