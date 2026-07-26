@@ -719,6 +719,12 @@ function handleDeleteBooking(id) {
 
 // Modals Setup
 function setupEventListeners() {
+  setupSettingsForms();
+  setupBookingModal();
+  setupSlideModal();
+  setupServiceModal();
+  setupUserModal();
+
   // Sidebar Toggle
   document.getElementById('hamburger').addEventListener('click', () => {
     document.getElementById('sidebar').classList.add('open');
@@ -786,10 +792,10 @@ function setupEventListeners() {
     updateUI();
     showToast('Data diperbarui');
   });
-  document.getElementById('dashAddBookingBtn').addEventListener('click', openBookingModal);
+  document.getElementById('dashAddBookingBtn').addEventListener('click', () => { if (window.openBookingModal) window.openBookingModal(); });
   
   // Queue Actions
-  document.getElementById('addBookingBtn').addEventListener('click', openBookingModal);
+  document.getElementById('addBookingBtn').addEventListener('click', () => { if (window.openBookingModal) window.openBookingModal(); });
   document.querySelectorAll('#page-queue .filter-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       document.querySelectorAll('#page-queue .filter-btn').forEach(b => b.classList.remove('active'));
@@ -836,12 +842,6 @@ function setupEventListeners() {
       document.getElementById(`stab-${e.target.dataset.stab}`).classList.add('active');
     });
   });
-
-  setupSettingsForms();
-  setupBookingModal();
-  setupSlideModal();
-  setupServiceModal();
-  setupUserModal();
 }
 
 function setupSettingsForms() {
