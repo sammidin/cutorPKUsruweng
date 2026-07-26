@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Admin Dashboard — Sistem Antrian Cuci Motor" />
+  <meta name="theme-color" content="#6C63FF" />
+  <title>Dashboard Admin — MotoWash Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<div class="page-loader" id="pageLoader">
+  <div class="spinner"></div>
+  <p class="text-muted text-sm">Memuat dashboard...</p>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══════════ LAYOUT ══════════ -->
+<div class="admin-layout" id="adminLayout" style="display:none">
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" id="sidebarLogoWrap">🏍️</div>
+        <div>
+          <div class="sidebar-name" id="sidebarSiteName">MotoWash Pro</div>
+          <div class="sidebar-subtitle">Admin Panel</div>
+        </div>
+      </div>
+      <button class="sidebar-close-btn" id="sidebarClose">×</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-label">Utama</div>
+        <button class="sidebar-nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          Dashboard
+        </button>
+        <button class="sidebar-nav-item" data-page="queue">
+          <span class="nav-icon">🔄</span>
+          Antrian
+          <span class="nav-badge" id="queueBadge">0</span>
+        </button>
+        <button class="sidebar-nav-item" data-page="transactions">
+          <span class="nav-icon">💰</span>
+          Transaksi
+        </button>
+        <button class="sidebar-nav-item" data-page="reports">
+          <span class="nav-icon">📄</span>
+          Laporan
+        </button>
+      </div>
+      <div class="sidebar-nav-group">
+        <div class="sidebar-nav-label">Sistem</div>
+        <button class="sidebar-nav-item" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          Pengaturan
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div>
+          <div class="user-name" id="userName">Admin</div>
+          <div class="user-role" id="userRole">Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm w-full" id="logoutBtn">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="admin-main">
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div>
+          <div class="topbar-title" id="topbarTitle">Dashboard</div>
+          <div class="topbar-subtitle" id="topbarDate"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-time" id="topbarTime">00:00:00</div>
+        <a href="index.html" class="btn btn-secondary btn-sm">🏍️ Halaman Publik</a>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content">
+
+      <!-- ══ DASHBOARD PAGE ══ -->
+      <div class="page-section active" id="page-dashboard">
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card primary">
+            <div class="stat-icon">📋</div>
+            <div class="stat-number" id="statTotal">0</div>
+            <div class="stat-label">Total Hari Ini</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-number" id="statWaiting">0</div>
+            <div class="stat-label">Menunggu</div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-icon">🔧</div>
+            <div class="stat-number" id="statProcessing">0</div>
+            <div class="stat-label">Dikerjakan</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-icon">✅</div>
+            <div class="stat-number" id="statDone">0</div>
+            <div class="stat-label">Selesai</div>
+          </div>
+        </div>
+
+        <!-- Quick Queue -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">🔄</span>
+              Antrian Aktif Hari Ini
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary btn-sm" id="dashAddBookingBtn">+ Tambah Manual</button>
+              <button class="btn btn-secondary btn-sm" id="dashRefreshBtn">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="panel-body-sm">
+            <div class="queue-board" id="dashQueueBoard">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">💰</span>
+              Transaksi Terbaru
+            </div>
+            <button class="btn btn-secondary btn-sm" data-page="transactions" id="seeAllTxBtn">Lihat Semua →</button>
+          </div>
+          <div class="table-wrap">
+            <table id="dashTxTable">
+              <thead>
+                <tr>
+                  <th>No. Antrian</th>
+                  <th>Nama</th>
+                  <th>Motor</th>
+                  <th>Layanan</th>
+                  <th>Status</th>
+                  <th>Waktu</th>
+                </tr>
+              </thead>
+              <tbody id="dashTxBody">
+                <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted)">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ QUEUE PAGE ══ -->
+      <div class="page-section" id="page-queue">
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">🔄</span>
+              Kelola Antrian
+            </div>
+            <div class="panel-actions">
+              <div class="filters-bar">
+                <div class="filter-group">
+                  <button class="filter-btn active" data-qfilter="today">Hari Ini</button>
+                  <button class="filter-btn" data-qfilter="all">Semua</button>
+                </div>
+                <div class="search-input-wrap">
+                  <span class="search-icon">🔍</span>
+                  <input class="search-input" id="queueSearch" placeholder="Cari nama / plat..." />
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="addBookingBtn">+ Tambah Manual</button>
+            </div>
+          </div>
+          <div class="panel-body-sm">
+            <div class="queue-board" id="queueBoard">
+              <!-- Columns filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Queue Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">📋</span>
+              Daftar Antrian
+            </div>
+            <div class="panel-actions">
+              <select class="form-control" id="qStatusFilter" style="width:auto;padding:8px 12px;font-size:0.85rem">
+                <option value="">Semua Status</option>
+                <option value="waiting">Menunggu</option>
+                <option value="processing">Dikerjakan</option>
+                <option value="done">Selesai</option>
+                <option value="cancelled">Dibatalkan</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Antrian</th>
+                  <th>Nama</th>
+                  <th>No. HP</th>
+                  <th>Plat</th>
+                  <th>Motor</th>
+                  <th>Layanan</th>
+                  <th>Status</th>
+                  <th>Waktu</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody">
+                <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted)">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-header" style="justify-content:space-between;border-top:1px solid var(--border);border-bottom:none">
+            <span class="text-sm text-muted" id="queuePaginInfo"></span>
+            <div class="pagination" id="queuePagin"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TRANSACTIONS PAGE ══ -->
+      <div class="page-section" id="page-transactions">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">💰</span>
+              Riwayat Transaksi
+            </div>
+            <div class="panel-actions">
+              <input type="date" class="form-control" id="txDateFrom" style="width:auto;padding:8px 12px;font-size:0.85rem" />
+              <span class="text-muted">s/d</span>
+              <input type="date" class="form-control" id="txDateTo" style="width:auto;padding:8px 12px;font-size:0.85rem" />
+              <button class="btn btn-secondary btn-sm" id="txFilterBtn">🔍 Filter</button>
+              <button class="btn btn-success btn-sm" id="exportCsvBtn">⬇️ CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Antrian</th>
+                  <th>Tanggal</th>
+                  <th>Nama</th>
+                  <th>No. HP</th>
+                  <th>Plat</th>
+                  <th>Motor</th>
+                  <th>Layanan</th>
+                  <th>Harga</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody">
+                <tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-muted)">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-header" style="justify-content:space-between;border-top:1px solid var(--border);border-bottom:none">
+            <span class="text-sm text-muted" id="txPaginInfo"></span>
+            <div class="pagination" id="txPagin"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ REPORTS PAGE ══ -->
+      <div class="page-section" id="page-reports">
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">📄</span>
+              Laporan Keuangan
+            </div>
+            <div class="panel-actions">
+              <div class="filter-group">
+                <button class="filter-btn active" data-rperiod="daily">Harian</button>
+                <button class="filter-btn" data-rperiod="weekly">Mingguan</button>
+                <button class="filter-btn" data-rperiod="monthly">Bulanan</button>
+                <button class="filter-btn" data-rperiod="custom">Custom</button>
+              </div>
+              <input type="date" class="form-control" id="reportDateFrom" style="width:auto;padding:8px;font-size:0.82rem;display:none" />
+              <input type="date" class="form-control" id="reportDateTo" style="width:auto;padding:8px;font-size:0.82rem;display:none" />
+              <button class="btn btn-primary btn-sm" id="generateReportBtn">📊 Generate</button>
+              <button class="btn btn-danger btn-sm" id="printReportBtn">🖨️ Cetak PDF</button>
+              <button class="btn btn-success btn-sm" id="exportReportCsvBtn">⬇️ CSV</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="report-summary" id="reportSummary">
+              <div class="report-item">
+                <div class="report-item-value" id="rTotal">0</div>
+                <div class="report-item-label">Total Transaksi</div>
+              </div>
+              <div class="report-item">
+                <div class="report-item-value" id="rDone">0</div>
+                <div class="report-item-label">Selesai</div>
+              </div>
+              <div class="report-item">
+                <div class="report-item-value" id="rRevenue">Rp 0</div>
+                <div class="report-item-label">Total Pendapatan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="reportTablePanel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-title-icon">📋</span>
+              Detail Laporan
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Antrian</th>
+                  <th>Tanggal</th>
+                  <th>Nama</th>
+                  <th>Motor</th>
+                  <th>Layanan</th>
+                  <th>Harga</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody">
+                <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Klik "Generate" untuk melihat laporan</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SETTINGS PAGE ══ -->
+      <div class="page-section" id="page-settings">
+        <div class="settings-tabs" id="settingsTabs">
+          <button class="settings-tab active" data-stab="general">🏢 Umum</button>
+          <button class="settings-tab" data-stab="slides">🖼️ Slide Berita</button>
+          <button class="settings-tab" data-stab="video">🎬 Video</button>
+          <button class="settings-tab" data-stab="services">⚙️ Layanan</button>
+          <button class="settings-tab" data-stab="users">👥 Pengguna</button>
+          <button class="settings-tab" data-stab="danger">⚠️ Data</button>
+        </div>
+
+        <!-- General -->
+        <div class="settings-panel active" id="stab-general">
+          <div class="settings-section">
+            <div class="settings-section-title">🏢 Informasi Usaha</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div class="form-group">
+                <label class="form-label">Nama Website</label>
+                <input class="form-control" id="setsiteName" placeholder="MotoWash Pro" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nomor WhatsApp</label>
+                <input class="form-control" id="setWhatsapp" placeholder="6281234567890" />
+              </div>
+            </div>
+            <div class="form-group mt-4">
+              <label class="form-label">Tagline / Slogan</label>
+              <input class="form-control" id="setTagline" placeholder="Cuci Motor Cepat & Bersih" />
+            </div>
+            <div class="form-group mt-4">
+              <label class="form-label">Alamat</label>
+              <textarea class="form-control" id="setAddress" rows="2" placeholder="Jl. Contoh No. 1..."></textarea>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">🖼️ Logo Website</div>
+            <div class="logo-upload-area" id="logoUploadArea">
+              <div id="logoPlaceholder">
+                <div style="font-size:3rem;margin-bottom:8px">📁</div>
+                <p style="font-weight:600;margin-bottom:4px">Klik untuk upload logo</p>
+                <p class="text-muted text-sm">PNG, JPG, SVG — maks. 2MB</p>
+              </div>
+              <img id="logoPreview" class="logo-preview hidden" alt="Logo" />
+              <input type="file" id="logoInput" accept="image/*" style="display:none" />
+            </div>
+            <button class="btn btn-danger btn-sm mt-4" id="removeLogoBtn" style="display:none">🗑️ Hapus Logo</button>
+          </div>
+
+          <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:4px">
+            <button class="btn btn-primary" id="saveGeneralSettings">💾 Simpan Pengaturan</button>
+          </div>
+        </div>
+
+        <!-- Slides -->
+        <div class="settings-panel" id="stab-slides">
+          <div class="settings-section">
+            <div class="settings-section-title" style="justify-content:space-between">
+              🖼️ Slide Berita / Promo
+              <button class="btn btn-primary btn-sm" id="addSlideBtn">+ Tambah Slide</button>
+            </div>
+            <div class="slides-list" id="slidesList">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Video -->
+        <div class="settings-panel" id="stab-video">
+          <div class="settings-section">
+            <div class="settings-section-title">🎬 Video Profil</div>
+            <div class="form-group">
+              <label class="form-label">URL YouTube</label>
+              <input class="form-control" id="setVideoUrl" placeholder="https://www.youtube.com/watch?v=..." />
+              <small class="text-muted text-xs mt-1">Masukkan URL video YouTube (contoh: https://youtu.be/xxxxx)</small>
+            </div>
+            <div class="form-group mt-4" style="position:relative">
+              <label class="form-label">Preview Video</label>
+              <div id="videoPreview" style="background:var(--bg-3);border-radius:var(--r-lg);overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--text-muted)">
+                <div style="text-align:center"><div style="font-size:3rem">🎬</div><p style="font-size:0.88rem;margin-top:8px">Preview akan muncul di sini</p></div>
+              </div>
+            </div>
+            <button class="btn btn-primary mt-4" id="saveVideoBtn">💾 Simpan Video</button>
+          </div>
+        </div>
+
+        <!-- Services -->
+        <div class="settings-panel" id="stab-services">
+          <div class="settings-section">
+            <div class="settings-section-title" style="justify-content:space-between">
+              ⚙️ Daftar Layanan & Harga
+              <button class="btn btn-primary btn-sm" id="addServiceBtn">+ Tambah Layanan</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Layanan / Jenis Motor</th>
+                    <th>Harga (Rp)</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="servicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users -->
+        <div class="settings-panel" id="stab-users">
+          <div class="settings-section">
+            <div class="settings-section-title" style="justify-content:space-between">
+              👥 Manajemen Pengguna
+              <button class="btn btn-primary btn-sm" id="addUserBtn">+ Tambah User</button>
+            </div>
+            <div class="users-list" id="usersList"></div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-panel" id="stab-danger">
+          <div class="settings-section" style="border:1px solid rgba(255,107,107,0.3)">
+            <div class="settings-section-title" style="color:var(--danger)">⚠️ Zona Berbahaya</div>
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div style="background:var(--danger-bg);border:1px solid rgba(255,107,107,0.2);border-radius:var(--r-lg);padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+                <div>
+                  <div style="font-weight:600;margin-bottom:4px">🗑️ Hapus Semua Data Antrian</div>
+                  <div class="text-muted text-sm">Menghapus semua riwayat booking dan antrian. Tindakan ini tidak dapat dibatalkan.</div>
+                </div>
+                <button class="btn btn-danger" id="clearBookingsBtn">Hapus Antrian</button>
+              </div>
+              <div style="background:var(--danger-bg);border:1px solid rgba(255,107,107,0.2);border-radius:var(--r-lg);padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+                <div>
+                  <div style="font-weight:600;margin-bottom:4px">🔄 Reset Semua Pengaturan</div>
+                  <div class="text-muted text-sm">Mengembalikan semua pengaturan ke nilai default.</div>
+                </div>
+                <button class="btn btn-danger" id="resetSettingsBtn">Reset Pengaturan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </main>
+</div><!-- /admin-layout -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- Add/Edit Booking Modal -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-weight:700" id="bookingModalTitle">Tambah Booking Manual</h3>
+      <button class="modal-close" id="bookingModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label class="form-label">Nama *</label>
+          <input class="form-control" id="mName" placeholder="Nama pelanggan" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. HP *</label>
+          <input class="form-control" id="mPhone" type="tel" placeholder="08xxx" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Plat Nomor *</label>
+          <input class="form-control" id="mPlate" placeholder="B 1234 XY" style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Motor *</label>
+          <select class="form-control" id="mMotorType">
+            <option value="">-- Pilih --</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Layanan *</label>
+        <select class="form-control" id="mService">
+          <option value="">-- Pilih Layanan --</option>
+        </select>
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Catatan</label>
+        <textarea class="form-control" id="mNotes" rows="2" placeholder="Catatan..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="bookingModalCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bookingModalSaveBtn">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Slide Modal -->
+<div class="modal-overlay" id="slideModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-weight:700" id="slideModalTitle">Tambah Slide</h3>
+      <button class="modal-close" id="slideModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Judul Slide *</label>
+        <input class="form-control" id="sTitle" placeholder="Judul berita/promo" />
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Deskripsi</label>
+        <textarea class="form-control" id="sDesc" rows="2" placeholder="Deskripsi singkat..."></textarea>
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Gambar Slide</label>
+        <div class="logo-upload-area" id="slideImgArea">
+          <div id="slideImgPlaceholder"><div style="font-size:2rem">📁</div><p>Klik untuk upload gambar</p><p class="text-muted text-xs">Rekomendasii: 1200×400px</p></div>
+          <img id="slideImgPreview" class="hidden" style="max-height:160px;width:100%;object-fit:cover;border-radius:var(--r)" alt="" />
+          <input type="file" id="slideImgInput" accept="image/*" style="display:none" />
+        </div>
+      </div>
+      <input type="hidden" id="slideEditId" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="slideModalCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="slideModalSaveBtn">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Service Modal -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3 style="font-weight:700" id="serviceModalTitle">Tambah Layanan</h3>
+      <button class="modal-close" id="serviceModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nama Layanan / Jenis Motor *</label>
+        <input class="form-control" id="svName" placeholder="Contoh: Motor Matic" />
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Harga (Rp) *</label>
+        <input class="form-control" id="svPrice" type="number" placeholder="15000" min="0" />
+      </div>
+      <input type="hidden" id="svEditIdx" value="-1" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="serviceModalCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="serviceModalSaveBtn">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3 style="font-weight:700" id="userModalTitle">Tambah Pengguna</h3>
+      <button class="modal-close" id="userModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap</label>
+        <input class="form-control" id="uFullname" placeholder="Nama lengkap" />
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Username *</label>
+        <input class="form-control" id="uUsername" placeholder="username" />
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Password *</label>
+        <input class="form-control" id="uPassword" type="password" placeholder="Min. 6 karakter" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="userModalCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="userModalSaveBtn">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h3 style="font-weight:700" id="confirmTitle">Konfirmasi</h3>
+      <button class="modal-close" id="confirmModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" style="color:var(--text-muted)">Apakah Anda yakin?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="confirmCancelBtn">Batal</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

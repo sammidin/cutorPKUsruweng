@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Daftar Akun Admin — Sistem Antrian Cuci Motor" />
+  <meta name="theme-color" content="#6C63FF" />
+  <title>Daftar Akun Admin — MotoWash Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<div class="page-loader" id="pageLoader">
+  <div class="spinner"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon" id="authLogoIcon">🏍️</div>
+      <div class="auth-logo-name" id="authSiteName">MotoWash Pro</div>
+    </div>
+
+    <h1 class="auth-title">Buat Akun Admin</h1>
+    <p class="auth-subtitle" id="registerSubtitle">Isi data untuk membuat akun pertama</p>
+
+    <div class="auth-error hidden" id="registerError">
+      ⚠️ <span id="registerErrorMsg">Terjadi kesalahan.</span>
+    </div>
+
+    <form class="auth-form" id="registerForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="regFullname">👤 Nama Lengkap</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">👤</span>
+          <input class="form-control" id="regFullname" type="text"
+            placeholder="Nama lengkap Anda" required autocomplete="name" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regUsername">🔤 Username</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">🔤</span>
+          <input class="form-control" id="regUsername" type="text"
+            placeholder="Username unik (huruf & angka)" required autocomplete="username"
+            pattern="[a-zA-Z0-9_]{3,20}" />
+        </div>
+        <small class="text-muted text-xs">3-20 karakter, huruf, angka, dan underscore saja.</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regPassword">🔒 Password</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="form-control" id="regPassword" type="password"
+            placeholder="Minimal 6 karakter" required autocomplete="new-password"
+            minlength="6" />
+          <button type="button" class="toggle-password" id="togglePassword1">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regConfirm">🔒 Konfirmasi Password</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="form-control" id="regConfirm" type="password"
+            placeholder="Ulangi password" required autocomplete="new-password" />
+          <button type="button" class="toggle-password" id="togglePassword2">👁️</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" id="registerBtn" style="padding:14px">
+        ✅ Buat Akun
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Sudah punya akun?
+      <a href="login.html">Masuk di sini</a>
+    </div>
+    <div class="auth-footer" style="margin-top:8px">
+      <a href="index.html">← Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+</main>
+
+<script type="module" src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Booking antrian cuci motor online — cepat, mudah, dan praktis." />
+  <meta name="theme-color" content="#6C63FF" />
+  <title>MotoWash Pro — Antrian Cuci Motor</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/booking.css" />
+</head>
+<body>
+
+<!-- Page Loader -->
+<div class="page-loader" id="pageLoader">
+  <div class="spinner"></div>
+  <p class="text-muted text-sm">Memuat...</p>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="navbar" id="navbar">
+  <div class="navbar-brand">
+    <div class="navbar-logo-icon" id="navLogoWrap">🏍️</div>
+    <span class="navbar-name" id="navSiteName">MotoWash Pro</span>
+  </div>
+  <div class="navbar-actions">
+    <a href="#booking" class="nav-link hide-mobile">Booking</a>
+    <a href="#services" class="nav-link hide-mobile">Layanan</a>
+    <a href="admin.html" class="btn btn-secondary btn-sm">🔒 Admin</a>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="live-dot"></span>
+        Sistem Antrian Digital
+      </div>
+      <h1 class="hero-title" id="heroTitle">
+        Cuci Motor <span>Cepat &</span><br>Tanpa Antri Panjang
+      </h1>
+      <p class="hero-desc" id="heroDesc">
+        Booking tempat cuci motormu sekarang, dapat nomor antrian langsung, 
+        dan datang tepat waktu. Hemat waktu, anti ribet!
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num" id="statTotal">0</div>
+          <div class="hero-stat-label">Terlayani Hari Ini</div>
+        </div>
+        <div>
+          <div class="hero-stat-num" id="statWaiting">0</div>
+          <div class="hero-stat-label">Sedang Menunggu</div>
+        </div>
+        <div>
+          <div class="hero-stat-num" id="statDone">0</div>
+          <div class="hero-stat-label">Selesai Dikerjakan</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary btn-lg">
+          📋 Booking Sekarang
+        </a>
+        <a href="#services" class="btn btn-secondary btn-lg">
+          💰 Lihat Harga
+        </a>
+      </div>
+    </div>
+    <!-- Queue Status Box -->
+    <div class="queue-status-box">
+      <div class="queue-status-title">
+        <span class="live-dot"></span>
+        Antrian Aktif Sekarang
+      </div>
+      <div class="queue-number-display">
+        <div class="queue-number-label">Sedang Dikerjakan</div>
+        <div class="queue-number-value" id="currentQueue">—</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px" id="currentQueueName">Belum ada</div>
+      </div>
+      <div class="queue-status-title" style="margin-top:16px">
+        <span>⏳</span> Menunggu Giliran
+      </div>
+      <div class="queue-list" id="waitingList">
+        <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:0.85rem">
+          Belum ada antrian menunggu
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SLIDER ══════════ -->
+<section class="slider-section" id="news">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">📰 Berita & Promo</h2>
+      <p class="section-subtitle">Info terkini dari kami</p>
+    </div>
+  </div>
+  <div class="slider-wrap" id="sliderWrap">
+    <div class="slides-track" id="slidesTrack"></div>
+    <button class="slider-btn prev" id="sliderPrev">‹</button>
+    <button class="slider-btn next" id="sliderNext">›</button>
+    <div class="slider-dots" id="sliderDots"></div>
+  </div>
+</section>
+
+<!-- ══════════ VIDEO ══════════ -->
+<section class="video-section" id="videoSection" style="display:none">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">🎬 Video Profil</h2>
+      <p class="section-subtitle">Kenali layanan kami lebih dekat</p>
+    </div>
+  </div>
+  <div class="video-wrap" id="videoWrap"></div>
+</section>
+
+<!-- ══════════ SERVICES ══════════ -->
+<section class="services-section" id="services">
+  <div class="services-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">⚙️ Layanan & Harga</h2>
+        <p class="section-subtitle">Pilih layanan sesuai motormu</p>
+      </div>
+    </div>
+    <div class="services-grid" id="servicesGrid">
+      <!-- Diisi JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ BOOKING FORM ══════════ -->
+<section class="booking-section" id="booking" style="padding-top:60px">
+  <div class="booking-card">
+    <div class="booking-header">
+      <div class="booking-icon">📋</div>
+      <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:6px">Booking Antrian</h2>
+      <p class="text-muted" style="font-size:0.92rem">Isi data di bawah untuk mendapatkan nomor antrian</p>
+    </div>
+
+    <form class="booking-form" id="bookingForm" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="fieldName">👤 Nama Lengkap *</label>
+          <input class="form-control" id="fieldName" type="text" placeholder="Contoh: Budi Santoso" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fieldPhone">📱 Nomor HP *</label>
+          <input class="form-control" id="fieldPhone" type="tel" placeholder="Contoh: 08123456789" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="fieldPlate">🔤 Plat Nomor *</label>
+          <input class="form-control" id="fieldPlate" type="text" placeholder="Contoh: B 1234 XY" required style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fieldMotorType">🏍️ Jenis Motor *</label>
+          <select class="form-control" id="fieldMotorType" required>
+            <option value="">-- Pilih Jenis Motor --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🛠️ Pilih Layanan *</label>
+        <div class="service-select-grid" id="serviceSelectGrid">
+          <!-- Diisi JS -->
+        </div>
+        <input type="hidden" id="fieldService" required />
+        <input type="hidden" id="fieldPrice" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fieldNotes">📝 Catatan (opsional)</label>
+        <textarea class="form-control" id="fieldNotes" placeholder="Contoh: motor sudah lama tidak dicuci, ada kotoran membandel..." rows="3"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg w-full" id="bookingSubmitBtn">
+        🎫 Dapatkan Nomor Antrian
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="footer">
+  <div class="footer-brand" id="footerBrand">🏍️ MotoWash Pro</div>
+  <p class="footer-text" id="footerAddress">Jl. Contoh No. 1, Kota Anda</p>
+  <br>
+  <a class="footer-wa" id="footerWA" href="#" target="_blank" rel="noopener">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    Hubungi via WhatsApp
+  </a>
+</footer>
+
+<!-- ══════════ TICKET MODAL ══════════ -->
+<div class="modal-overlay ticket-modal" id="ticketModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3 style="font-size:1.1rem;font-weight:700">🎉 Booking Berhasil!</h3>
+      <button class="modal-close" id="ticketModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Ticket (untuk screenshot) -->
+      <div class="ticket-card" id="ticketCard">
+        <div class="ticket-header">
+          <div class="ticket-logo" id="ticketLogo">🏍️</div>
+          <div class="ticket-shop-name" id="ticketShopName">MotoWash Pro</div>
+          <div class="ticket-shop-subtitle">Bukti Antrian Cuci Motor</div>
+        </div>
+
+        <div class="ticket-divider">✂ POTONG SINI ✂</div>
+
+        <div class="ticket-number-section">
+          <div class="ticket-number-label">NOMOR ANTRIAN</div>
+          <div class="ticket-number" id="ticketNumber">A-001</div>
+          <div class="ticket-number-sub" id="ticketDate">Jum, 25 Jul 2026 — 20:00</div>
+        </div>
+
+        <div class="ticket-info" id="ticketInfo">
+          <!-- Rows diisi JS -->
+        </div>
+
+        <div class="ticket-qr" id="ticketQR"></div>
+
+        <div class="ticket-footer">
+          Harap datang sebelum antrian Anda dipanggil.<br>
+          Terima kasih atas kepercayaan Anda! 🙏
+        </div>
+      </div>
+
+      <div class="ticket-actions">
+        <button class="btn btn-primary" id="downloadTicketBtn">
+          ⬇️ Download Tiket
+        </button>
+        <button class="btn btn-secondary" id="printTicketBtn">
+          🖨️ Print
+        </button>
+        <a class="btn btn-success" id="shareWABtn" href="#" target="_blank" rel="noopener">
+          💬 WA
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
